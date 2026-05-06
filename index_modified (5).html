@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ИХ-АМГАЛАН ӨЭМТ ХҮҮХДИЙН ЭМИЙН ТУН ТОХИРУУЛАГЧ</title>
+    <style>
+        :root { --primary: #0093d3; --secondary: #f39200; --danger: #e74c3c; --success: #27ae60; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .app-card { background: white; max-width: 480px; width: 100%; border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #eee; }
+        .warning-box { background: #fff3cd; border-left: 5px solid #ffc107; padding: 13px 15px; display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #856404; line-height: 1.5; }
+        .warning-box .warn-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+        .header { background: white; padding: 20px; display: flex; align-items: center; border-bottom: 5px solid var(--primary); }
+        .header h1 { margin: 0; font-size: 17px; color: var(--primary); font-weight: 800; }
+        .header p { margin: 2px 0 0; color: var(--secondary); font-weight: bold; font-size: 12px; }
+        .content { padding: 15px; }
+        .section-title { font-weight: bold; color: var(--primary); margin: 18px 0 10px; border-left: 5px solid var(--primary); padding-left: 10px; font-size: 15px; text-transform: uppercase; }
+        .calculator-box { background: #fdfdfd; border: 2px solid #edf2f7; border-radius: 15px; padding: 15px; margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 13px; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; margin-bottom: 10px; outline: none; }
+        .age-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .age-row input { flex: 1; margin-bottom: 0; }
+        .age-row select { flex: 1; margin-bottom: 0; }
+        .no-med-warning { background: #fff0f0; border: 2px solid #e74c3c; border-radius: 10px; padding: 12px; color: #c0392b; font-size: 13px; font-weight: 600; margin-bottom: 10px; display: none; }
+        .result-item { background: white; padding: 15px; border-radius: 15px; border-left: 5px solid var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 10px; }
+        .res-value { font-size: 20px; color: var(--danger); font-weight: 800; margin: 5px 0; }
+        .res-info { font-size: 12px; color: #666; line-height: 1.4; }
+        .alarm-box { background: #fff4e5; border: 2px solid var(--secondary); border-radius: 15px; padding: 15px; text-align: center; margin: 15px 0; }
+        .btn-alarm { background: var(--secondary); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; width: 48%; cursor: pointer; font-size: 13px; }
+        .timer-display { margin-top: 15px; display: none; padding: 10px; background: white; border-radius: 10px; }
+        .countdown { font-size: 30px; font-weight: 800; color: var(--danger); }
+        .advice-item { margin-bottom: 10px; border: 1px solid #edf2f7; border-radius: 12px; overflow: hidden; }
+        .advice-header { padding: 12px 15px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; background: #fff; font-size: 14px; }
+        .advice-content { padding: 15px; display: none; background: #fafafa; font-size: 13px; line-height: 1.6; border-top: 1px solid #eee; }
+        .urgent-red { color: #e74c3c; font-weight: 800; text-decoration: underline; }
+        .btn-call { background: var(--danger); color: white; text-decoration: none; display: block; padding: 15px; border-radius: 12px; font-weight: bold; text-align: center; margin-top: 15px; font-size: 16px; }
+        .footer { text-align: center; padding: 20px 20px 5px; font-size: 11px; color: #999; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+
+    <div class="warning-box">
+        <span class="warn-icon">⚠️</span>
+        <span><b>АНХААР:</b> Энэхүү тооцоолол нь зөвхөн мэдээллийн чанартай. Эмийг хэрэглэхийн өмнө заавал эмчийн заавар болон эмийн заавартай танилцана уу!</span>
+    </div>
+
+    <div class="header">
+        <img src="data:image/jpeg;base64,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" alt="Лого" style="width:65px;height:65px;object-fit:contain;margin-right:12px;border-radius:50%;">
+        <div>
+            <h1>БГД ИХ-Амгалан ӨЭМТ</h1>
+            <p>ХҮҮХДИЙН ЭМИЙН ТУН ТОХИРУУЛАГЧ</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="section-title">🔢 ТУН ТООЦООЛУУР</div>
+        <div class="calculator-box">
+            <label>Хүүхдийн нас:</label>
+            <div class="age-row">
+                <input type="number" id="ageValue" placeholder="Тоо" min="0" oninput="onAgeChange()">
+                <select id="ageUnit" onchange="onAgeChange()">
+                    <option value="month">Сар</option>
+                    <option value="year">Жил</option>
+                </select>
+            </div>
+            <div class="no-med-warning" id="noMedWarn">
+                ⛔ 1 сараас доош хүүхдэд гэрийн нөхцөлд эм өгч болохгүй! Яаралтай эмчид хандана уу.
+            </div>
+            <label>Хүүхдийн жин (кг):</label>
+            <input type="number" id="weight" placeholder="кг" oninput="calculate()">
+            <label>Эмийн хэлбэр:</label>
+            <select id="medType" onchange="calculate()">
+                <option value="syrup">Сироп (Уухаар)</option>
+                <option value="tablet">Таблет (Шахмал)</option>
+                <option value="suppo">Лаа (Шулуун гэдэс)</option>
+            </select>
+            <div id="ibuprofenConc" style="display:none;">
+                <label>Ибупрофен сиропын концентраци:</label>
+                <select id="ibupConc" onchange="calculate()">
+                    <option value="100">100мг/5мл</option>
+                    <option value="200">200мг/5мл</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="results">
+            <div class="result-item">
+                <div style="font-weight:bold; font-size:13px;">💊 ПАРАЦЕТАМОЛ (15мг/кг)</div>
+                <div class="res-value" id="p-res">—</div>
+                <div class="res-info" id="p-info">Нас болон жин оруулна уу.</div>
+            </div>
+            <div class="result-item" style="border-left-color: var(--secondary);">
+                <div style="font-weight:bold; font-size:13px;">💊 ИБУПРОФЕН (10мг/кг)</div>
+                <div class="res-value" id="i-res" style="color: var(--secondary);">—</div>
+                <div class="res-info" id="i-info">Нас болон жин оруулна уу.</div>
+            </div>
+        </div>
+
+        <div class="section-title">🔔 ЭМ ӨГСӨН ЦАГИЙГ ХЯНАХ</div>
+        <div class="alarm-box">
+            <div style="display:flex; justify-content: space-between; margin-bottom:10px;">
+                <button class="btn-alarm" onclick="startTimer(4, 'Парацетамол')">Парацетамол (4ц)</button>
+                <button class="btn-alarm" onclick="startTimer(6, 'Ибупрофен')" style="background:#e67e22;">Ибупрофен (6ц)</button>
+            </div>
+            <div id="timerDisplay" class="timer-display">
+                <div id="countdown" class="countdown">04:00:00</div>
+                <div id="nextTime" style="font-size:12px; color:var(--success); font-weight:bold;"></div>
+            </div>
+            <button id="resetBtn" onclick="resetTimer()" style="display:none; margin-top:10px; width:100%; padding:12px; background:#e74c3c; color:white; border:none; border-radius:10px; font-weight:bold; font-size:14px; cursor:pointer;">🔄 Шинэчлэх (Цаг зогсоох)</button>
+        </div>
+
+        <div class="section-title">👨‍⚕️ ЗӨВЛӨГӨӨ МЭДЭЭЛЭЛ</div>
+
+        <div class="advice-item">
+            <div class="advice-header" onclick="toggle(this)">🌡️ Халууралтын хэмжээ ба нас <span>+</span></div>
+            <div class="advice-content">
+                • <b>Хэвийн:</b> 36.5°C - 37.2°C<br>
+                • <b>Бага халуун:</b> 37.3°C - 38.0°C (Шингэн уулгана)<br>
+                • <b>Эм уулгах:</b> 38.5°C-ээс дээш бол эм уулгана.<br>
+                <span class="urgent-red">• 0-3 сартай: 38.0°C хүрсэн бол ШУУД ЭМНЭЛЭГТ хандана!</span>
+            </div>
+        </div>
+
+        <div class="advice-item">
+            <div class="advice-header" onclick="toggle(this)">💉 Дархлаажуулалтын дараах халуун <span>+</span></div>
+            <div class="advice-content">
+                • Вакцины дараа 24-48 цаг халуурах нь биед дархлаа тогтож буй хэвийн шинж юм.<br>
+                • Хүүхэд зовиурлаж байвал жинд нь тааруулан Парацетамол өгнө.<br>
+                • Вакцин хийсэн хэсэгт хүйтэн жин тавьж, нимгэн хувцаслана.
+            </div>
+        </div>
+
+        <div class="advice-item">
+            <div class="advice-header" onclick="toggle(this)" style="background: #fff0f0; color: #d63031;">⚠️ Халуун буухгүй бол яах вэ? <span>+</span></div>
+            <div class="advice-content">
+                • <b>30-60 минут:</b> Эм ууснаас хойш 30-60 минутын дараа халуун буурч эхлэх ёстой.<br>
+                • <b>Арга хэмжээ:</b> Халуун буухгүй бол бүлээн усаар (30-32°C) суга, цавь, хүзүүг арчиж, шингэн сайн уулгана.<br>
+                • <b>Дараагийн тун:</b> Парацетамолыг 4 цагаас нааш, Ибупрофенийг 6 цагаас нааш давтан өгч болохгүй.
+            </div>
+        </div>
+
+        <div class="advice-item">
+            <div class="advice-header" onclick="toggle(this)" style="background: #fff0f0; color: #c0392b;">🚫 Гэрийн аргаар ХОРИГЛОХ зүйлс <span>+</span></div>
+            <div class="advice-content">
+                <span class="urgent-red">⛔ Дараах аргуудыг хэзээ ч хэрэглэж болохгүй!</span><br><br>
+                • <b>Спиртээр арчих:</b> Арьсаар шингэн орж хордлого үүсгэдэг — <span class="urgent-red">ХОРИГЛОНО</span><br>
+                • <b>Цагаан гааль (Ширхэг) усанд оруулах:</b> Хурдан хөргөх нь биеийн температурыг огцом бууруулж, таталт үүсгэх аюултай — <span class="urgent-red">ХОРИГЛОНО</span><br>
+                • <b>Хүйтэн усанд оруулах буюу хүйтэн жин тавих:</b> Биеийн гадаргуу хөрч дотроосоо халуун нэмэгдэнэ — <span class="urgent-red">ХОРИГЛОНО</span><br>
+                • <b>Бүтээлгэсэн даавуугаар боох:</b> Хөлс гарахад саад болно — <span class="urgent-red">ХОРИГЛОНО</span><br>
+                • <b>Хоёр эмийг зэрэг өгөх:</b> Парацетамол болон Ибупрофенийг нэгэн зэрэг өгч болохгүй — <span class="urgent-red">ХОРИГЛОНО</span>
+            </div>
+        </div>
+
+        <div class="advice-item">
+            <div class="advice-header" onclick="toggle(this)">🏠 Гэрийн асаргаа ба Эмчид хандах <span>+</span></div>
+            <div class="advice-content">
+                • <b>Шингэн:</b> Амьсгал, хөлсөөр шингэн их алддаг тул цаг тутамд бага багаар ус уулгана.<br>
+                • <b>Лаа хийх:</b> Хүүхдийг хажуугаар нь хэвтүүлж хийгээд 15 минут хөдөлгөхгүй байлгана.<br>
+                • <b>Эмчид очих:</b> Халуун буурсан ч ханиалга ихсэх, чихээр өвдөх, тууралт гарах, эсвэл халуун 3 хоногоос дээш үргэлжилбэл эмчид хандана.
+            </div>
+        </div>
+
+        <a href="tel:103" class="btn-call">🚑 ЯАРАЛТАЙ ТУСЛАМЖ: 103</a>
+
+        <div class="footer">© 2026 БГД ИХ-АМГАЛАН ӨЭМТ</div>
+    </div>
+</div>
+
+<script>
+let timerInterval;
+
+function getAgeInMonths() {
+    let val = parseFloat(document.getElementById('ageValue').value);
+    let unit = document.getElementById('ageUnit').value;
+    if (isNaN(val) || val < 0) return null;
+    return unit === 'year' ? val * 12 : val;
+}
+
+function getAllowedMeds(months) {
+    if (months === null) return { para: true, ibup: true };
+    if (months < 1)  return { para: false, ibup: false };
+    if (months < 6)  return { para: true,  ibup: false };
+    return { para: true, ibup: true };
+}
+
+function onAgeChange() {
+    let months = getAgeInMonths();
+    document.getElementById('noMedWarn').style.display =
+        (months !== null && months < 1) ? 'block' : 'none';
+    calculate();
+}
+
+function calculate() {
+    let w       = parseFloat(document.getElementById('weight').value);
+    let type    = document.getElementById('medType').value;
+    let months  = getAgeInMonths();
+    let allowed = getAllowedMeds(months);
+
+    document.getElementById('ibuprofenConc').style.display = (type === 'syrup') ? 'block' : 'none';
+    if (timerInterval) document.getElementById('resetBtn').style.display = 'block';
+
+    let pRes  = document.getElementById('p-res');
+    let pInfo = document.getElementById('p-info');
+    let iRes  = document.getElementById('i-res');
+    let iInfo = document.getElementById('i-info');
+
+    // Парацетамол
+    if (!allowed.para) {
+        pRes.innerText  = 'Хориглоно';
+        pInfo.innerText = 'Энэ насны хүүхдэд эм өгч болохгүй. Эмчид хандана уу.';
+    } else if (w > 0) {
+        let pMg = Math.round(w * 15);
+        if (type === 'suppo') {
+            pRes.innerText  = (w < 13) ? '125мг лаа (1ш)' : '250мг лаа (1ш)';
+            pInfo.innerText = 'Шулуун гэдсээр хийх. Нийт тун: ' + pMg + 'мг';
+        } else if (type === 'tablet') {
+            pRes.innerText  = (pMg / 500).toFixed(1) + ' шахмал';
+            pInfo.innerText = '500мг шахмалаар. Нийт тун: ' + pMg + 'мг';
+        } else {
+            pRes.innerText  = ((pMg * 5) / 120).toFixed(1) + ' мл';
+            pInfo.innerText = '120мг/5мл сиропоор. Нийт тун: ' + pMg + 'мг';
+        }
+    } else {
+        pRes.innerText  = '—';
+        pInfo.innerText = 'Нас болон жин оруулна уу.';
+    }
+
+    // Ибупрофен
+    if (!allowed.ibup) {
+        iRes.innerText  = 'Хориглоно';
+        iInfo.innerText = (months !== null && months < 6)
+            ? '6 сараас доош хүүхдэд Ибупрофен өгөхийг зөвлөхгүй. Эмчтэй зөвлөлдөнө уу.'
+            : 'Энэ насны хүүхдэд эм өгч болохгүй. Эмчид хандана уу.';
+    } else if (type === 'suppo') {
+        iRes.innerText  = 'Лаа байхгүй';
+        iInfo.innerText = 'Ибупрофен лаа байдаггүй. Сироп эсвэл Парацетамол лаа сонгоно уу.';
+    } else if (w > 0) {
+        let iMg = Math.round(w * 10);
+        if (type === 'tablet') {
+            iRes.innerText  = (iMg / 200).toFixed(1) + ' шахмал';
+            iInfo.innerText = '200мг шахмалаар. Нийт тун: ' + iMg + 'мг';
+        } else {
+            let conc = parseInt(document.getElementById('ibupConc').value);
+            iRes.innerText  = ((iMg * 5) / conc).toFixed(1) + ' мл';
+            iInfo.innerText = conc + 'мг/5мл сиропоор. Нийт тун: ' + iMg + 'мг';
+        }
+    } else {
+        iRes.innerText  = '—';
+        iInfo.innerText = 'Нас болон жин оруулна уу.';
+    }
+}
+
+function resetTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('timerDisplay').style.display = 'none';
+    document.getElementById('resetBtn').style.display = 'none';
+    document.getElementById('countdown').textContent = '04:00:00';
+    document.getElementById('nextTime').innerText = '';
+}
+
+function startTimer(hours, name) {
+    document.getElementById('resetBtn').style.display = 'none';
+    if (timerInterval) clearInterval(timerInterval);
+    document.getElementById('timerDisplay').style.display = 'block';
+    let timer = hours * 3600;
+    let next = new Date();
+    next.setHours(next.getHours() + hours);
+    document.getElementById('nextTime').innerText = 'Дараагийн тун: ' +
+        next.getHours() + ':' + (next.getMinutes() < 10 ? '0' : '') + next.getMinutes();
+    timerInterval = setInterval(function() {
+        let h = parseInt(timer / 3600, 10);
+        let m = parseInt((timer % 3600) / 60, 10);
+        let s = parseInt(timer % 60, 10);
+        document.getElementById('countdown').textContent =
+            (h < 10 ? '0' + h : h) + ':' +
+            (m < 10 ? '0' + m : m) + ':' +
+            (s < 10 ? '0' + s : s);
+        if (--timer < 0) { clearInterval(timerInterval); alert(name + ' уух хугацаа боллоо!'); }
+    }, 1000);
+}
+
+function toggle(el) {
+    let c = el.nextElementSibling;
+    c.style.display = c.style.display === 'block' ? 'none' : 'block';
+}
+</script>
+</body>
+</html>
+
